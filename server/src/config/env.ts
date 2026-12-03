@@ -14,6 +14,16 @@ const schema = z.object({
     .string()
     .min(1)
     .default("ClientsScraper/0.1 (dev; configurar OSM_USER_AGENT en .env)"),
+  /** Lista separada por comas. Vacío = usar los espejos por defecto del cliente. */
+  OVERPASS_ENDPOINTS: z
+    .string()
+    .default("")
+    .transform((value) =>
+      value
+        .split(",")
+        .map((endpoint) => endpoint.trim())
+        .filter(Boolean),
+    ),
   GOOGLE_PLACES_API_KEY: z.string().default(""),
   GOOGLE_LANGUAGE_CODE: z.string().min(2).default("es"),
   GOOGLE_REGION_CODE: z.string().length(2).default("AR"),

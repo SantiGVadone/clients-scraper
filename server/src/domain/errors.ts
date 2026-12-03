@@ -41,11 +41,17 @@ export class ZoneNotFoundError extends DomainError {
   }
 }
 
+export interface ProviderUnavailableOptions extends ErrorOptions {
+  /** Aclaración para el usuario sobre qué hacer (p. ej. reintentar). */
+  hint?: string;
+}
+
 export class ProviderUnavailableError extends DomainError {
   readonly code = "PROVIDER_UNAVAILABLE" as const;
 
-  constructor(provider: string, options?: ErrorOptions) {
-    super(` El proveedor "${provider}" no está disponible.`.trim(), options);
+  constructor(provider: string, options?: ProviderUnavailableOptions) {
+    const hint = options?.hint ? ` ${options.hint}` : "";
+    super(`El proveedor "${provider}" no está disponible.${hint}`, options);
   }
 }
 

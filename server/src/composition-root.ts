@@ -30,7 +30,10 @@ const ENABLED_PROVIDERS: readonly ProviderName[] = env.GOOGLE_PLACES_API_KEY
 export function createApp(): FastifyInstance {
   // Un solo cliente Nominatim: /api/search y /api/geocode comparten el límite de 1 req/s.
   const nominatim = createNominatimClient({ userAgent: env.OSM_USER_AGENT });
-  const overpass = createOverpassClient({ userAgent: env.OSM_USER_AGENT });
+  const overpass = createOverpassClient({
+    userAgent: env.OSM_USER_AGENT,
+    ...(env.OVERPASS_ENDPOINTS.length > 0 ? { endpoints: env.OVERPASS_ENDPOINTS } : {}),
+  });
 
   const providers: Record<ProviderName, PlacesProvider> = {
     osm: createOsmProvider({ nominatim, overpass }),

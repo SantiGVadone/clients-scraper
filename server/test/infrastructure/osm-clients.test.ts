@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { ZoneNotFoundError, QuotaExceededError } from "../../src/domain/errors";
+import {
+  ProviderUnavailableError,
+  QuotaExceededError,
+  ZoneNotFoundError,
+} from "../../src/domain/errors";
 import { createNominatimClient } from "../../src/infrastructure/providers/osm/nominatim-client";
 import {
   buildOverpassQuery,
@@ -105,5 +109,48 @@ describe("createOverpassClient", () => {
     const result = await client.query(bbox, getRubroTags("dentista"));
     expect(result.elements).toHaveLength(1);
     expect(decodeURIComponent(body.replace(/\+/g, " "))).toContain("out center tags");
+  });
+
+  it("pasa al siguiente endpoint cuando el primero está saturado", async () => {
+    const requested: string[] = [];
+    const fetchFn: FetchFn = async (url) => {
+      requested.push(url);
+      if (url.includes("saturado")) {
+        return new Response("# 502 Gateway Timeout: at capacity", { status: 502 });
+      }
+      return Response.json({ elements: [{ type: "node", id: 1 }] });
+    };
+
+    const client = createOverpassClient({
+      endpoints: ["https://saturado.test/api/interpreter", "https://espejo.test/api/interpreter"],
+      retryDelayMs: 0,
+      fetchFn,
+    });
+
+    const result = await client.query(bbox, getRubroTags("dentista"));
+    expect(result.elements).toHaveLength(1);
+    expect(requested).toEqual([
+      "https://saturado.test/api/interpreter",
+      "https://espejo.test/api/interpreter",
+    ]);
+  });
+
+  it("explica que Overpass está saturado cuando fallan todos los endpoints", async () => {
+    const fetchFn: FetchFn = async () =>
+      new Response("# 502 Gateway Timeout: at capacity", { status: 502 });
+
+    const client = createOverpassClient({
+      endpoints: ["https://uno.test/api/interpreter", "https://dos.test/api/interpreter"],
+      maxRounds: 1,
+      retryDelayMs: 0,
+      fetchFn,
+    });
+
+    const error = await client
+      .query(bbox, getRubroTags("dentista"))
+      .catch((cause: unknown) => cause);
+
+    expect(error).toBeInstanceOf(ProviderUnavailableError);
+    expect((error as ProviderUnavailableError).message).toContain("saturado");
   });
 });
