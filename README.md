@@ -140,6 +140,16 @@ Funciona en dos pasos:
 - Nominatim: **máximo 1 request por segundo**.
 - No hacer consultas masivas contra los servidores públicos. Cachear.
 
+### Qué pasa si Overpass está saturado
+
+Las instancias públicas de Overpass se saturan seguido y responden `502`/`504`. Para que la búsqueda no falle:
+
+1. Se prueba el endpoint principal y, si falla rápido, un espejo (`OVERPASS_ENDPOINTS` permite definir la lista).
+2. Si ningún Overpass responde en ~12 segundos, se usa el **buscador de Nominatim** (`[amenity=dentist] in zona`) como respaldo. Devuelve datos del mismo OSM, aunque puede traer menos resultados (máximo 50 por tag) y por eso **no se cachea**.
+3. La respuesta incluye una advertencia cuando se usó el respaldo.
+
+Los resultados del respaldo son parciales: conviene volver a buscar más tarde para que Overpass complete la lista.
+
 ### Ejemplo de query Overpass
 
 ```
@@ -334,6 +344,8 @@ Mismos parámetros, devuelve el CSV.
 ```
 GOOGLE_PLACES_API_KEY=
 OSM_USER_AGENT=ClientsScraper/0.1 (tu_email@ejemplo.com)
+# Opcional: endpoints de Overpass separados por coma. Vacío = espejos por defecto.
+OVERPASS_ENDPOINTS=
 CACHE_TTL_HOURS=24
 PORT=3001
 ```
