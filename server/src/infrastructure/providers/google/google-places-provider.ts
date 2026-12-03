@@ -43,7 +43,7 @@ export function createGooglePlacesProvider(options: {
         if (!pageToken) break;
       }
 
-      return mapGooglePlaces(raw);
+      return { places: mapGooglePlaces(raw) };
     },
   };
 }

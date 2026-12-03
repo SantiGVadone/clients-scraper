@@ -84,6 +84,46 @@ describe("createNominatimClient", () => {
     });
   });
 
+  it("busca POIs por tag, deduplica y aplica selectores extra", async () => {
+    const requested: string[] = [];
+    const fetchFn: FetchFn = async (url) => {
+      requested.push(url);
+      if (url.includes("amenity%3Ddentist")) {
+        return Response.json([
+          { osm_type: "node", osm_id: 1, name: "Dental", lat: "-34.6", lon: "-58.9" },
+          { osm_type: "node", osm_id: 2, name: "Otra", lat: "-34.6", lon: "-58.9" },
+        ]);
+      }
+      if (url.includes("healthcare%3Ddentist")) {
+        return Response.json([
+          { osm_type: "node", osm_id: 2, name: "Otra repetida", lat: "-34.6", lon: "-58.9" },
+        ]);
+      }
+      return Response.json([
+        { osm_type: "node", osm_id: 3, name: "Cancha", extratags: { sport: "soccer;basketball" } },
+        { osm_type: "node", osm_id: 4, name: "Tenis", extratags: { sport: "tennis" } },
+        { osm_type: "node", osm_id: 5, name: "Sin deporte" },
+      ]);
+    };
+    const client = createNominatimClient({ userAgent: "test", minIntervalMs: 0, fetchFn });
+
+    const dentists = await client.searchPois(
+      [
+        ["amenity", "dentist"],
+        ["healthcare", "dentist"],
+      ],
+      "Merlo, Buenos Aires",
+    );
+    expect(dentists.map((poi) => poi.osm_id)).toEqual([1, 2]);
+    expect(requested[0]).toContain("q=%5Bamenity%3Ddentist%5D+in+Merlo%2C+Buenos+Aires");
+
+    const pitches = await client.searchPois(
+      [["leisure", "pitch", "sport=soccer|football"]],
+      "Merlo, Buenos Aires",
+    );
+    expect(pitches.map((poi) => poi.osm_id)).toEqual([3]);
+  });
+
   it("traduce zona no encontrada y 429 a errores de dominio", async () => {
     const empty: FetchFn = async () => Response.json([]);
     const limited: FetchFn = async () => new Response("", { status: 429 });

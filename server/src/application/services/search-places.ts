@@ -26,12 +26,15 @@ export function createSearchPlaces(options: {
 
     const cached = await options.cache.get(key);
     const fromCache = cached !== undefined;
-    const places = cached ?? (await provider.search({ query: params.query, zone: params.zone }));
-    if (!fromCache) {
+    const result = cached
+      ? { places: cached }
+      : await provider.search({ query: params.query, zone: params.zone });
+    const places = result.places;
+    if (!fromCache && result.cacheable !== false) {
       await options.cache.set(key, places);
     }
 
-    const warnings = [...provider.warnings];
+    const warnings = [...provider.warnings, ...(result.warnings ?? [])];
     const filters = { ...params.filters };
     if (params.provider === "auto") {
       warnings.push(`provider=auto se resolvió como "${providerName}".`);

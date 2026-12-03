@@ -12,7 +12,7 @@ const places: Place[] = [
 ];
 
 function makeProvider(name: ProviderName, overrides: Partial<PlacesProvider> = {}): PlacesProvider {
-  const search = vi.fn(async () => places);
+  const search = vi.fn(async () => ({ places }));
   return {
     name,
     capabilities: { reviews: false, rating: false },
@@ -68,6 +68,29 @@ describe("createSearchPlaces", () => {
       "osm|dentista|merlo, buenos aires",
       places,
     );
+  });
+
+  it("suma los avisos de la búsqueda y no cachea resultados degradados", async () => {
+    const provider = makeProvider("osm", {
+      search: vi.fn(async () => ({
+        places,
+        warnings: ["se usó un respaldo"],
+        cacheable: false,
+      })),
+    });
+    const { cache } = makeCache();
+    const search = createSearchPlaces({
+      providers: { osm: provider, google: makeProvider("google") },
+      cache,
+      defaultProvider: "osm",
+    });
+
+    const result = await search(params());
+
+    expect(result.warnings).toEqual(
+      expect.arrayContaining(["aviso de osm", "se usó un respaldo"]),
+    );
+    expect(cache.set).not.toHaveBeenCalled();
   });
 
   it("la segunda búsqueda idéntica sale de caché", async () => {

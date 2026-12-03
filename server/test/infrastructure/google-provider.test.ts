@@ -48,7 +48,7 @@ describe("GooglePlacesProvider", () => {
 
     expect(provider.name).toBe("google");
     expect(provider.capabilities).toEqual({ reviews: true, rating: true });
-    expect(results.map((place) => place.id)).toEqual(["p1", "p2", "p3"]);
+    expect(results.places.map((place) => place.id)).toEqual(["p1", "p2", "p3"]);
     expect(searchText).toHaveBeenCalledTimes(2);
     expect(searchText.mock.calls[0][0]).toBe("dentista Merlo, Buenos Aires");
     expect(searchText.mock.calls[1][1]).toBe("t2");
@@ -61,7 +61,7 @@ describe("GooglePlacesProvider", () => {
     ]);
     const provider = createGooglePlacesProvider({ ...baseOptions, maxPages: 1, client });
 
-    expect(await provider.search({ query: "q", zone: "z" })).toHaveLength(1);
+    expect((await provider.search({ query: "q", zone: "z" })).places).toHaveLength(1);
     expect(searchText).toHaveBeenCalledTimes(1);
   });
 
