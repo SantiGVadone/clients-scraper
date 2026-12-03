@@ -170,7 +170,7 @@ export default function App() {
           <div className="error" role="alert">
             <strong>No pudimos completar la acción.</strong>
             <p>{error}</p>
-            <p className="hint">Revisá los datos y probá otra vez.</p>
+            <p className="hint">Revisá los datos o probá otra vez en unos segundos.</p>
           </div>
         )}
 
