@@ -758,9 +758,10 @@ label.inline input {
 
 .station {
   --chunk-color: var(--rule);
-  position: relative;
-  margin-left: 16px;
-  padding: 0 0 var(--space-4) var(--space-5);
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  column-gap: var(--space-4);
+  padding-bottom: var(--space-4);
 }
 
 .station:last-child {
@@ -768,13 +769,11 @@ label.inline input {
 }
 
 .station-dot {
-  position: absolute;
-  left: -16px;
-  top: -2px;
   display: grid;
   place-items: center;
-  width: 29px;
-  height: 29px;
+  align-self: start;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: var(--chunk-color);
   color: var(--surface);
@@ -801,6 +800,14 @@ label.inline input {
 .station-info strong {
   font-size: var(--step-0);
   line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.station-address {
+  color: var(--muted);
+  font-size: var(--step--1);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .chunk-0 {

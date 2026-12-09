@@ -1,4 +1,4 @@
-import type { RouteResult, RouteStop } from "../types";
+import type { RouteResult } from "../types";
 
 interface Props {
   result: RouteResult;
@@ -7,10 +7,6 @@ interface Props {
 }
 
 const formatKm = (km: number): string => `${km.toFixed(2).replace(".", ",")} km`;
-
-function placeLabel(stop: RouteStop): string {
-  return stop.place.address ? `${stop.place.name} — ${stop.place.address}` : stop.place.name;
-}
 
 export function RouteResults({ result, selectedWithoutLocation, onToggleWithoutLocation }: Props) {
   const chunkForStop = (stopNumber: number): number => {
@@ -61,7 +57,8 @@ export function RouteResults({ result, selectedWithoutLocation, onToggleWithoutL
                   {stop.stop}
                 </span>
                 <div className="station-info">
-                  <strong>{placeLabel(stop)}</strong>
+                  <strong>{stop.place.name}</strong>
+                  {stop.place.address && <span className="station-address">{stop.place.address}</span>}
                   <span className="muted">
                     {stop.stop === 1 ? "Desde la salida" : "Desde la parada anterior"}:{" "}
                     {formatKm(stop.distanceFromPreviousKm)}
