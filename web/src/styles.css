@@ -31,6 +31,7 @@
 
   --radius-control: 4px;
   --radius-panel: 12px;
+  --page-gutter: clamp(24px, 4vw, 56px);
 }
 
 *,
@@ -136,7 +137,7 @@ button:disabled,
 .header-inner {
   max-width: 1200px;
   margin: 0 auto;
-  padding: var(--space-4) var(--space-8);
+  padding: var(--space-4) var(--page-gutter);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -191,7 +192,7 @@ button:disabled,
 .workspace {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 var(--space-8) var(--space-8);
+  padding: var(--space-6) var(--page-gutter) var(--space-8);
 }
 
 .search-shell {
@@ -462,7 +463,7 @@ label.inline input {
 }
 
 .filters {
-  margin: var(--space-6) 0 var(--space-4);
+  margin: var(--space-6) 0;
 }
 
 .filters-head {
@@ -550,7 +551,7 @@ label.inline input {
 }
 
 .results-section {
-  margin: var(--space-4) 0 var(--space-6);
+  margin: var(--space-6) 0;
 }
 
 .results-header h2 {
@@ -661,7 +662,7 @@ label.inline input {
 }
 
 .route-step {
-  margin: var(--space-8) 0 var(--space-6);
+  margin: var(--space-8) 0;
 }
 
 .route-setup {
@@ -945,7 +946,7 @@ label.inline input {
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-2);
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-3) var(--page-gutter);
   }
 
   .steps {
@@ -963,7 +964,7 @@ label.inline input {
   }
 
   .workspace {
-    padding: 0 var(--space-4) var(--space-8);
+    padding: var(--space-4) var(--page-gutter) var(--space-8);
   }
 
   .search-bar {
