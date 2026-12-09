@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { buildWazeStopLinks } from "../route-links";
 import type { RouteResult } from "../types";
 
 interface Props {
@@ -6,9 +8,14 @@ interface Props {
   onToggleWithoutLocation: (id: string) => void;
 }
 
+type NavigationApp = "waze" | "google";
+
 const formatKm = (km: number): string => `${km.toFixed(2).replace(".", ",")} km`;
 
 export function RouteResults({ result, selectedWithoutLocation, onToggleWithoutLocation }: Props) {
+  const [navigationApp, setNavigationApp] = useState<NavigationApp>("waze");
+  const wazeLinks = buildWazeStopLinks(result.ordered);
+
   const chunkForStop = (stopNumber: number): number => {
     const index = result.chunks.findIndex(
       (chunk) => stopNumber >= chunk.fromStop && stopNumber <= chunk.toStop,
@@ -107,26 +114,67 @@ export function RouteResults({ result, selectedWithoutLocation, onToggleWithoutL
         </section>
       )}
 
-      {result.chunks.length > 0 && (
+      {result.ordered.length > 0 && (
         <section className="chunk-section" aria-labelledby="chunks-title">
-          <h3 id="chunks-title">Abrir en Google Maps</h3>
-          <p className="hint">
-            Cada tramo sale de la última parada del anterior. En celular van hasta 4 paradas por
-            enlace; en computadora, hasta 10.
-          </p>
-          <div className="chunk-links">
-            {result.chunks.map((chunk, index) => (
-              <a
-                key={chunk.index}
-                className={`chunk-link chunk-${index % 4}`}
-                href={chunk.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Tramo {chunk.index} · paradas {chunk.fromStop}–{chunk.toStop}
-              </a>
-            ))}
+          <h3 id="chunks-title">Llevate el recorrido</h3>
+          <div className="nav-switch" role="group" aria-label="Elegí la app de navegación">
+            <button
+              type="button"
+              aria-pressed={navigationApp === "waze"}
+              onClick={() => setNavigationApp("waze")}
+            >
+              Waze
+            </button>
+            <button
+              type="button"
+              aria-pressed={navigationApp === "google"}
+              onClick={() => setNavigationApp("google")}
+            >
+              Google Maps
+            </button>
           </div>
+
+          {navigationApp === "waze" ? (
+            <>
+              <p className="hint">
+                Waze navega a una parada por vez. Abrí la primera, y al llegar tocá la siguiente.
+              </p>
+              <div className="waze-links">
+                {wazeLinks.map((link) => (
+                  <a
+                    key={link.stop}
+                    className={`chunk-link nav-stop-link chunk-${chunkForStop(link.stop)}`}
+                    href={link.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <span>Parada {link.stop}</span>
+                    <strong>{link.label}</strong>
+                  </a>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="hint">
+                Cada tramo sale de la última parada del anterior. En celular van hasta 4 paradas
+                por enlace; en computadora, hasta 10.
+              </p>
+              <div className="chunk-links">
+                {result.chunks.map((chunk, index) => (
+                  <a
+                    key={chunk.index}
+                    className={`chunk-link chunk-${index % 4}`}
+                    href={chunk.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Tramo {chunk.index} · paradas {chunk.fromStop}–{chunk.toStop}
+                  </a>
+                ))}
+              </div>
+            </>
+          )}
         </section>
       )}
     </section>

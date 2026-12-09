@@ -864,6 +864,63 @@ label.inline input {
   color: var(--surface);
 }
 
+.nav-switch {
+  display: inline-flex;
+  gap: 2px;
+  margin-top: var(--space-3);
+  padding: 2px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+}
+
+.nav-switch button {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.nav-switch button:hover:not(:disabled) {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.nav-switch button[aria-pressed="true"],
+.nav-switch button[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.waze-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.nav-stop-link {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  line-height: 1.25;
+}
+
+.nav-stop-link span {
+  font-size: var(--step--1);
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.nav-stop-link strong {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 .apart-list {
   display: grid;
   gap: var(--space-2);

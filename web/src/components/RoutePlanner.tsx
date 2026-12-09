@@ -70,8 +70,8 @@ export function RoutePlanner({
             value={mode}
             onChange={(event) => onModeChange(event.target.value as RouteMode)}
           >
-            <option value="mobile">Celular (4 paradas por tramo)</option>
-            <option value="desktop">Computadora (10 paradas por tramo)</option>
+            <option value="mobile">Google Maps en celular (4 paradas por tramo)</option>
+            <option value="desktop">Google Maps en computadora (10 paradas por tramo)</option>
           </select>
         </label>
         <button type="button" onClick={onPlan} disabled={!origin || !canPlan || planning}>
