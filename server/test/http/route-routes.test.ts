@@ -43,6 +43,28 @@ describe("rutas de recorrido", () => {
     expect(body.warnings.some((warning: string) => warning.includes("sin coordenadas"))).toBe(true);
   });
 
+  it("POST /api/route acepta una llegada opcional y la incluye en la respuesta", async () => {
+    const response = await makeApp().inject({
+      method: "POST",
+      url: "/api/route",
+      payload: {
+        ...validBody,
+        places: [
+          { id: "a", source: "osm", name: "A", lat: -34.61, lng: -58.91 },
+          { id: "b", source: "osm", name: "B", lat: -34.62, lng: -58.92 },
+        ],
+        destination: { lat: -34.7, lng: -58.5 },
+      },
+    });
+
+    expect(response.statusCode).toBe(200);
+    const body = response.json();
+    expect(body.destination).toEqual({ lat: -34.7, lng: -58.5 });
+    expect(body.distanceToDestinationKm).toBeGreaterThan(0);
+    expect(body.chunks[0].label).toContain("y llegada");
+    expect(new URL(body.chunks[0].url).searchParams.get("destination")).toBe("-34.7,-58.5");
+  });
+
   it("GET /api/geocode devuelve el punto del Geocoder inyectado", async () => {
     const response = await makeApp().inject({
       method: "GET",
