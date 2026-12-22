@@ -8,7 +8,9 @@ interface Props {
   visitedIds: readonly string[];
   selectedWithoutLocation: string[];
   onToggleVisited: (id: string) => void;
+  onRemoveStop: (id: string) => void;
   onToggleWithoutLocation: (id: string) => void;
+  planning: boolean;
 }
 
 type NavigationApp = "waze" | "google";
@@ -21,7 +23,9 @@ export function RouteResults({
   visitedIds,
   selectedWithoutLocation,
   onToggleVisited,
+  onRemoveStop,
   onToggleWithoutLocation,
+  planning,
 }: Props) {
   const [navigationApp, setNavigationApp] = useState<NavigationApp>("waze");
   const wazeLinks = [
@@ -55,6 +59,7 @@ export function RouteResults({
       </header>
       <p className="hint">
         Distancias en línea recta (aproximadas): no son distancias por calles ni tiempos de viaje.
+        Tocá una parada para marcarla como recorrida o sacala con la cruz.
       </p>
 
       {result.ordered.length > 0 ? (
@@ -108,6 +113,16 @@ export function RouteResults({
                     </span>
                     {visited && <span className="visited-tag">Recorrida</span>}
                   </div>
+                  <button
+                    type="button"
+                    className="station-remove"
+                    onClick={() => onRemoveStop(stop.place.id)}
+                    disabled={planning}
+                    aria-label={`Sacar ${stop.place.name} del recorrido`}
+                    title="Sacar del recorrido"
+                  >
+                    ×
+                  </button>
                 </li>
               );
             })}

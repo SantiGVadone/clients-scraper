@@ -9,6 +9,7 @@ import {
 import { initialForm, toSearchParams, type FormState } from "./form";
 import { FiltersPanel } from "./components/FiltersPanel";
 import { ResultsSkeleton, ResultsTable } from "./components/ResultsTable";
+import { RemovedStops } from "./components/RemovedStops";
 import { RouteMap } from "./components/RouteMap";
 import { RoutePlanner } from "./components/RoutePlanner";
 import { RouteResults } from "./components/RouteResults";
@@ -44,6 +45,7 @@ export default function App() {
   const [mode, setMode] = useState<RouteMode>("mobile");
   const [routeResult, setRouteResult] = useState<RouteResult | null>(null);
   const [visitedIds, setVisitedIds] = useState<string[]>([]);
+  const [removedPlaces, setRemovedPlaces] = useState<Place[]>([]);
   const [selectedWithoutLocation, setSelectedWithoutLocation] = useState<string[]>([]);
   const [geocoding, setGeocoding] = useState(false);
   const [destinationGeocoding, setDestinationGeocoding] = useState(false);
@@ -78,6 +80,7 @@ export default function App() {
       setLastParams(params);
       setRouteResult(null);
       setVisitedIds([]);
+      setRemovedPlaces([]);
       setSelectedWithoutLocation([]);
     } catch (cause: unknown) {
       setError(messageOf(cause));
@@ -138,6 +141,7 @@ export default function App() {
   const handlePlan = async (): Promise<void> => {
     if (!origin || !response) return;
     setVisitedIds([]);
+    setRemovedPlaces([]);
     setSelectedWithoutLocation([]);
     await replan(response.results);
   };
@@ -146,6 +150,22 @@ export default function App() {
     setVisitedIds((previous) =>
       previous.includes(id) ? previous.filter((item) => item !== id) : [...previous, id],
     );
+  };
+
+  const applyRemoved = async (removed: readonly Place[]): Promise<void> => {
+    setRemovedPlaces([...removed]);
+    const removedIds = new Set(removed.map((place) => place.id));
+    await replan((response?.results ?? []).filter((place) => !removedIds.has(place.id)));
+  };
+
+  const removeStop = (id: string): void => {
+    const stop = routeResult?.ordered.find((item) => item.place.id === id)?.place;
+    if (!stop || removedPlaces.some((place) => place.id === id)) return;
+    void applyRemoved([...removedPlaces, stop]);
+  };
+
+  const restoreStop = (id: string): void => {
+    void applyRemoved(removedPlaces.filter((place) => place.id !== id));
   };
 
   const toggleWithoutLocation = (id: string): void => {
@@ -276,12 +296,19 @@ export default function App() {
                     visitedIds={visitedIds}
                     selectedWithoutLocation={selectedWithoutLocation}
                     onToggleVisited={toggleVisited}
+                    onRemoveStop={removeStop}
                     onToggleWithoutLocation={toggleWithoutLocation}
+                    planning={planning}
                   />
                   <RouteMap result={routeResult} visitedIds={visitedIds} />
                 </div>
               )}
 
+              <RemovedStops
+                places={removedPlaces}
+                disabled={planning}
+                onRestore={restoreStop}
+              />
             </section>
           </>
         )}
