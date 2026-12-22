@@ -821,6 +821,33 @@ label.inline input {
   font-size: 14px;
 }
 
+.station.is-visited .station-dot {
+  background: var(--rule);
+  color: var(--muted);
+}
+
+.station.is-visited .station-info strong {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.station.is-visited .station-info {
+  opacity: 0.75;
+}
+
+.visited-tag {
+  display: inline-block;
+  width: fit-content;
+  margin-top: var(--space-1);
+  padding: 2px var(--space-2);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
 .station--destination {
   --chunk-color: var(--ink);
 }
@@ -1018,6 +1045,12 @@ label.inline input {
 .stop-marker.chunk-3 {
   background: var(--chunk-color);
   color: var(--surface);
+}
+
+.stop-marker.is-visited {
+  background: var(--rule);
+  color: var(--muted);
+  border-style: dashed;
 }
 
 @keyframes draw-route {

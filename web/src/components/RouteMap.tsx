@@ -6,7 +6,13 @@ import type { RouteResult } from "../types";
 const fallbackColors = ["#2e5aac", "#d3543a", "#2f8f6b", "#7a4fb3"];
 
 /** Leaflet imperativo: sin wrapper de React ni librerías extra. */
-export function RouteMap({ result }: { result: RouteResult }) {
+export function RouteMap({
+  result,
+  visitedIds,
+}: {
+  result: RouteResult;
+  visitedIds: readonly string[];
+}) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
@@ -66,15 +72,16 @@ export function RouteMap({ result }: { result: RouteResult }) {
     for (const stop of result.ordered) {
       const position = L.latLng(stop.coordinate.lat, stop.coordinate.lng);
       const chunk = chunkForStop(stop.stop);
+      const visited = visitedIds.includes(stop.place.id);
       L.marker(position, {
         icon: L.divIcon({
-          className: `stop-marker chunk-${chunk}`,
+          className: `stop-marker chunk-${chunk}${visited ? " is-visited" : ""}`,
           html: String(stop.stop),
           iconSize: [24, 24],
           iconAnchor: [12, 12],
         }),
       })
-        .bindPopup(`${stop.stop}. ${stop.place.name}`)
+        .bindPopup(`${stop.stop}. ${stop.place.name}${visited ? " (recorrida)" : ""}`)
         .addTo(layer);
       points.push(position);
     }
@@ -119,7 +126,7 @@ export function RouteMap({ result }: { result: RouteResult }) {
       lastResultRef.current = result;
     }
     map.invalidateSize();
-  }, [result]);
+  }, [result, visitedIds]);
 
   return (
     <section className="map-panel" aria-labelledby="map-title">

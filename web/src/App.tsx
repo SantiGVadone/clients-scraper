@@ -43,6 +43,7 @@ export default function App() {
   const [destination, setDestination] = useState<GeocodedPlace | null>(null);
   const [mode, setMode] = useState<RouteMode>("mobile");
   const [routeResult, setRouteResult] = useState<RouteResult | null>(null);
+  const [visitedIds, setVisitedIds] = useState<string[]>([]);
   const [selectedWithoutLocation, setSelectedWithoutLocation] = useState<string[]>([]);
   const [geocoding, setGeocoding] = useState(false);
   const [destinationGeocoding, setDestinationGeocoding] = useState(false);
@@ -76,6 +77,7 @@ export default function App() {
       setResponse(result);
       setLastParams(params);
       setRouteResult(null);
+      setVisitedIds([]);
       setSelectedWithoutLocation([]);
     } catch (cause: unknown) {
       setError(messageOf(cause));
@@ -135,8 +137,15 @@ export default function App() {
 
   const handlePlan = async (): Promise<void> => {
     if (!origin || !response) return;
+    setVisitedIds([]);
     setSelectedWithoutLocation([]);
     await replan(response.results);
+  };
+
+  const toggleVisited = (id: string): void => {
+    setVisitedIds((previous) =>
+      previous.includes(id) ? previous.filter((item) => item !== id) : [...previous, id],
+    );
   };
 
   const toggleWithoutLocation = (id: string): void => {
@@ -264,10 +273,12 @@ export default function App() {
                   <RouteResults
                     result={routeResult}
                     destinationLabel={destination?.label}
+                    visitedIds={visitedIds}
                     selectedWithoutLocation={selectedWithoutLocation}
+                    onToggleVisited={toggleVisited}
                     onToggleWithoutLocation={toggleWithoutLocation}
                   />
-                  <RouteMap result={routeResult} />
+                  <RouteMap result={routeResult} visitedIds={visitedIds} />
                 </div>
               )}
 

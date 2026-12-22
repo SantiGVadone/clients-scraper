@@ -5,7 +5,9 @@ import type { RouteResult } from "../types";
 interface Props {
   result: RouteResult;
   destinationLabel?: string;
+  visitedIds: readonly string[];
   selectedWithoutLocation: string[];
+  onToggleVisited: (id: string) => void;
   onToggleWithoutLocation: (id: string) => void;
 }
 
@@ -16,7 +18,9 @@ const formatKm = (km: number): string => `${km.toFixed(2).replace(".", ",")} km`
 export function RouteResults({
   result,
   destinationLabel,
+  visitedIds,
   selectedWithoutLocation,
+  onToggleVisited,
   onToggleWithoutLocation,
 }: Props) {
   const [navigationApp, setNavigationApp] = useState<NavigationApp>("waze");
@@ -75,21 +79,38 @@ export function RouteResults({
                 </span>
               </div>
             </li>
-            {result.ordered.map((stop) => (
-              <li className={`station chunk-${chunkForStop(stop.stop)}`} key={stop.place.id}>
-                <span className="station-dot" aria-hidden="true">
-                  {stop.stop}
-                </span>
-                <div className="station-info">
-                  <strong>{stop.place.name}</strong>
-                  {stop.place.address && <span className="station-address">{stop.place.address}</span>}
-                  <span className="muted">
-                    {stop.stop === 1 ? "Desde la salida" : "Desde la parada anterior"}:{" "}
-                    {formatKm(stop.distanceFromPreviousKm)}
-                  </span>
-                </div>
-              </li>
-            ))}
+            {result.ordered.map((stop) => {
+              const visited = visitedIds.includes(stop.place.id);
+              return (
+                <li
+                  className={`station chunk-${chunkForStop(stop.stop)}${visited ? " is-visited" : ""}`}
+                  key={stop.place.id}
+                >
+                  <label className="station-check">
+                    <input
+                      type="checkbox"
+                      checked={visited}
+                      onChange={() => onToggleVisited(stop.place.id)}
+                      aria-label={`${visited ? "Desmarcar" : "Marcar"} ${stop.place.name} como recorrida`}
+                    />
+                    <span className="station-dot" aria-hidden="true">
+                      {stop.stop}
+                    </span>
+                  </label>
+                  <div className="station-info">
+                    <strong>{stop.place.name}</strong>
+                    {stop.place.address && (
+                      <span className="station-address">{stop.place.address}</span>
+                    )}
+                    <span className="muted">
+                      {stop.stop === 1 ? "Desde la salida" : "Desde la parada anterior"}:{" "}
+                      {formatKm(stop.distanceFromPreviousKm)}
+                    </span>
+                    {visited && <span className="visited-tag">Recorrida</span>}
+                  </div>
+                </li>
+              );
+            })}
             {result.destination && (
               <li className="station station--destination">
                 <span className="station-dot" aria-hidden="true">
