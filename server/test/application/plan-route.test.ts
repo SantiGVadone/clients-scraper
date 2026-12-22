@@ -25,6 +25,21 @@ describe("planRoute", () => {
     expect(result.chunks[0].label).toBe("Tramo 1: paradas 1 a 4");
     expect(result.warnings.some((warning) => warning.includes("sin coordenadas"))).toBe(true);
   });
+
+  it("propaga la llegada elegida al recorrido y a los enlaces", () => {
+    const destination = { lat: 0, lng: 5 };
+    const result = planRoute({
+      origin: { lat: 0, lng: 0 },
+      places: [place("p1", 0, 1), place("p2", 0, 2)],
+      mode: "mobile",
+      destination,
+    });
+
+    expect(result.destination).toEqual(destination);
+    expect(result.distanceToDestinationKm).toBeGreaterThan(0);
+    expect(result.chunks[0].label).toBe("Tramo 1: paradas 1 a 2 y llegada");
+    expect(new URL(result.chunks[0].url).searchParams.get("destination")).toBe("0,5");
+  });
 });
 
 describe("createGeocodeAddress", () => {
