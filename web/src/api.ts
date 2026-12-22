@@ -36,6 +36,7 @@ export interface PlanRouteInput {
   origin: Coordinate;
   places: Place[];
   mode: RouteMode;
+  destination?: Coordinate;
 }
 
 export function planRoute(input: PlanRouteInput): Promise<RouteResult> {

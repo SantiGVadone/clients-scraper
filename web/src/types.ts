@@ -79,8 +79,10 @@ export interface RouteChunk {
 
 export interface RouteResult {
   origin: Coordinate;
+  destination?: Coordinate;
   ordered: RouteStop[];
   totalDistanceKm: number;
+  distanceToDestinationKm?: number;
   withoutLocation: Place[];
   chunks: RouteChunk[];
   warnings: string[];
