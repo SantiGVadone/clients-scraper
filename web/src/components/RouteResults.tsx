@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { buildWazeStopLinks } from "../route-links";
+import { buildWazeUrl, buildWazeStopLinks } from "../route-links";
 import type { RouteResult } from "../types";
 
 interface Props {
   result: RouteResult;
+  destinationLabel?: string;
   selectedWithoutLocation: string[];
   onToggleWithoutLocation: (id: string) => void;
 }
@@ -12,9 +13,25 @@ type NavigationApp = "waze" | "google";
 
 const formatKm = (km: number): string => `${km.toFixed(2).replace(".", ",")} km`;
 
-export function RouteResults({ result, selectedWithoutLocation, onToggleWithoutLocation }: Props) {
+export function RouteResults({
+  result,
+  destinationLabel,
+  selectedWithoutLocation,
+  onToggleWithoutLocation,
+}: Props) {
   const [navigationApp, setNavigationApp] = useState<NavigationApp>("waze");
-  const wazeLinks = buildWazeStopLinks(result.ordered);
+  const wazeLinks = [
+    ...buildWazeStopLinks(result.ordered),
+    ...(result.destination
+      ? [
+          {
+            stop: result.ordered.length + 1,
+            label: destinationLabel ?? "Llegada",
+            url: buildWazeUrl(result.destination),
+          },
+        ]
+      : []),
+  ];
 
   const chunkForStop = (stopNumber: number): number => {
     const index = result.chunks.findIndex(
@@ -73,6 +90,29 @@ export function RouteResults({ result, selectedWithoutLocation, onToggleWithoutL
                 </div>
               </li>
             ))}
+            {result.destination && (
+              <li className="station station--destination">
+                <span className="station-dot" aria-hidden="true">
+                  L
+                </span>
+                <div className="station-info">
+                  <strong>Llegada</strong>
+                  {destinationLabel ? (
+                    <span className="station-address">{destinationLabel}</span>
+                  ) : (
+                    <span className="muted">
+                      {result.destination.lat.toFixed(5)}, {result.destination.lng.toFixed(5)}
+                    </span>
+                  )}
+                  {result.distanceToDestinationKm !== undefined && (
+                    <span className="muted">
+                      {result.ordered.length > 0 ? "Desde la última parada" : "Desde la salida"}:{" "}
+                      {formatKm(result.distanceToDestinationKm)}
+                    </span>
+                  )}
+                </div>
+              </li>
+            )}
           </ol>
         </div>
       ) : (
@@ -138,20 +178,25 @@ export function RouteResults({ result, selectedWithoutLocation, onToggleWithoutL
             <>
               <p className="hint">
                 Waze navega a una parada por vez. Abrí la primera, y al llegar tocá la siguiente.
+                {result.destination && " El último enlace te lleva a la llegada elegida."}
               </p>
               <div className="waze-links">
-                {wazeLinks.map((link) => (
-                  <a
-                    key={link.stop}
-                    className={`chunk-link nav-stop-link chunk-${chunkForStop(link.stop)}`}
-                    href={link.url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <span>Parada {link.stop}</span>
-                    <strong>{link.label}</strong>
-                  </a>
-                ))}
+                {wazeLinks.map((link) => {
+                  const isDestination =
+                    result.destination !== undefined && link.stop === wazeLinks.length;
+                  return (
+                    <a
+                      key={link.stop}
+                      className={`chunk-link nav-stop-link ${isDestination ? "is-destination" : `chunk-${chunkForStop(link.stop)}`}`}
+                      href={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <span>{isDestination ? "Llegada" : `Parada ${link.stop}`}</span>
+                      <strong>{link.label}</strong>
+                    </a>
+                  );
+                })}
               </div>
             </>
           ) : (
@@ -159,6 +204,7 @@ export function RouteResults({ result, selectedWithoutLocation, onToggleWithoutL
               <p className="hint">
                 Cada tramo sale de la última parada del anterior. En celular van hasta 4 paradas
                 por enlace; en computadora, hasta 10.
+                {result.destination && " El recorrido termina en la llegada elegida."}
               </p>
               <div className="chunk-links">
                 {result.chunks.map((chunk, index) => (
@@ -169,7 +215,7 @@ export function RouteResults({ result, selectedWithoutLocation, onToggleWithoutL
                     target="_blank"
                     rel="noreferrer"
                   >
-                    Tramo {chunk.index} · paradas {chunk.fromStop}–{chunk.toStop}
+                    {chunk.label}
                   </a>
                 ))}
               </div>

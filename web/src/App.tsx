@@ -263,6 +263,7 @@ export default function App() {
                 <div className="route-layout">
                   <RouteResults
                     result={routeResult}
+                    destinationLabel={destination?.label}
                     selectedWithoutLocation={selectedWithoutLocation}
                     onToggleWithoutLocation={toggleWithoutLocation}
                   />

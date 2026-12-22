@@ -403,7 +403,8 @@ label.inline input {
 }
 
 .origin-marker,
-.stop-marker {
+.stop-marker,
+.destination-marker {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -421,6 +422,12 @@ label.inline input {
 
 .stop-marker {
   background: var(--surface);
+}
+
+.destination-marker {
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
 }
 
 .button--quiet {
@@ -814,6 +821,14 @@ label.inline input {
   font-size: 14px;
 }
 
+.station--destination {
+  --chunk-color: var(--ink);
+}
+
+.station--destination .station-dot {
+  font-size: 14px;
+}
+
 .station-info {
   display: grid;
   gap: var(--space-1);
@@ -942,6 +957,12 @@ label.inline input {
 .nav-stop-link strong {
   font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+.nav-stop-link.is-destination {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .apart-list {

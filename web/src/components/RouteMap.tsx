@@ -10,6 +10,7 @@ export function RouteMap({ result }: { result: RouteResult }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
+  const lastResultRef = useRef<RouteResult | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -88,10 +89,34 @@ export function RouteMap({ result }: { result: RouteResult }) {
       L.polyline(points, { color: palette[0], weight: 4 }).addTo(layer);
     }
 
-    if (points.length > 1) {
-      map.fitBounds(L.latLngBounds(points), { padding: [30, 30], maxZoom: 15 });
-    } else {
-      map.setView(points[0], 15);
+    if (result.destination) {
+      const destination = L.latLng(result.destination.lat, result.destination.lng);
+      L.marker(destination, {
+        icon: L.divIcon({
+          className: "destination-marker",
+          html: "L",
+          iconSize: [24, 24],
+          iconAnchor: [12, 12],
+        }),
+      })
+        .bindPopup("Llegada")
+        .addTo(layer);
+      const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#152033";
+      L.polyline([points[points.length - 1], destination], {
+        color: ink,
+        weight: 4,
+        dashArray: "6 6",
+      }).addTo(layer);
+      points.push(destination);
+    }
+
+    if (lastResultRef.current !== result) {
+      if (points.length > 1) {
+        map.fitBounds(L.latLngBounds(points), { padding: [30, 30], maxZoom: 15 });
+      } else {
+        map.setView(points[0], 15);
+      }
+      lastResultRef.current = result;
     }
     map.invalidateSize();
   }, [result]);
@@ -103,7 +128,7 @@ export function RouteMap({ result }: { result: RouteResult }) {
         ref={containerRef}
         className="route-map"
         role="img"
-        aria-label="Mapa del recorrido con salida y paradas numeradas por tramo"
+        aria-label="Mapa del recorrido con salida, paradas numeradas por tramo y llegada"
       />
     </section>
   );
