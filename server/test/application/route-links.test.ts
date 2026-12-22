@@ -52,12 +52,38 @@ describe("buildRouteLinks", () => {
   });
 
   it("avisa si una URL supera el máximo de caracteres", () => {
-    const result = buildRouteLinks(origin, stops(4), "mobile", 50);
+    const result = buildRouteLinks(origin, stops(4), "mobile", { maxUrlLength: 50 });
     expect(result.warnings).toHaveLength(1);
     expect(result.warnings[0]).toContain("Tramo 1");
   });
 
   it("no genera tramos si no hay paradas", () => {
     expect(buildRouteLinks(origin, [], "mobile")).toEqual({ chunks: [], warnings: [] });
+  });
+
+  it("termina el último tramo en la llegada elegida sin pasar el límite de waypoints", () => {
+    const destination = { lat: 0, lng: 9 };
+    const { chunks, warnings } = buildRouteLinks(origin, stops(3), "mobile", { destination });
+
+    expect(chunks).toHaveLength(1);
+    expect(chunks[0].label).toBe("Tramo 1: paradas 1 a 3 y llegada");
+    expect(params(chunks[0]).get("origin")).toBe("0,0");
+    expect(params(chunks[0]).get("destination")).toBe("0,9");
+    expect(params(chunks[0]).get("waypoints")?.split("|")).toEqual(["0,1", "0,2", "0,3"]);
+    expect(warnings).toEqual([]);
+  });
+
+  it("agrega un tramo final cuando la llegada no entra en el último tramo completo", () => {
+    const destination = { lat: 0, lng: 9 };
+    const { chunks } = buildRouteLinks(origin, stops(4), "mobile", { destination });
+
+    expect(chunks.map((chunk) => chunk.label)).toEqual([
+      "Tramo 1: paradas 1 a 4",
+      "Tramo 2: de la parada 4 a la llegada",
+    ]);
+    expect(params(chunks[0]).get("destination")).toBe("0,4");
+    expect(params(chunks[1]).get("origin")).toBe("0,4");
+    expect(params(chunks[1]).get("destination")).toBe("0,9");
+    expect(params(chunks[1]).get("waypoints")).toBeNull();
   });
 });
