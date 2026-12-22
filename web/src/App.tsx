@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   exportCsvUrl,
   fetchProviders,
@@ -7,7 +7,7 @@ import {
   searchPlaces,
 } from "./api";
 import { initialForm, toSearchParams, type FormState } from "./form";
-import { FiltersPanel } from "./components/FiltersPanel";
+import { FiltersSheet } from "./components/FiltersSheet";
 import { ResultsSkeleton, ResultsTable } from "./components/ResultsTable";
 import { RemovedStops } from "./components/RemovedStops";
 import { RouteMap } from "./components/RouteMap";
@@ -50,6 +50,8 @@ export default function App() {
   const [geocoding, setGeocoding] = useState(false);
   const [destinationGeocoding, setDestinationGeocoding] = useState(false);
   const [planning, setPlanning] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersButtonRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     fetchProviders()
@@ -70,8 +72,8 @@ export default function App() {
     (provider) => provider.name === activeName,
   )?.capabilities ?? { reviews: true, rating: true };
 
-  const handleSubmit = async (): Promise<void> => {
-    const params = toSearchParams(form, capabilities);
+  const handleSubmit = async (sourceForm: FormState = form): Promise<void> => {
+    const params = toSearchParams(sourceForm, capabilities);
     setLoading(true);
     setError(null);
     try {
@@ -174,6 +176,24 @@ export default function App() {
     );
   };
 
+  const closeFilters = (): void => {
+    setFiltersOpen(false);
+    filtersButtonRef.current?.focus();
+  };
+
+  const applyFilters = (draft: FormState): void => {
+    setForm(draft);
+    closeFilters();
+    if (response) void handleSubmit(draft);
+  };
+
+  const activeFilterCount = [
+    form.hasWebsite !== "",
+    form.hasPhone !== "",
+    form.minReviews !== "",
+    form.minRating !== "",
+  ].filter(Boolean).length;
+
   const currentStep = routeResult ? 3 : response ? 2 : 1;
   const steps = ["Buscar", "Elegir", "Recorrido"];
 
@@ -214,13 +234,6 @@ export default function App() {
             onSubmit={() => void handleSubmit()}
           />
         </div>
-        <FiltersPanel
-          form={form}
-          capabilities={capabilities}
-          resultCount={response?.results.length}
-          onChange={update}
-        />
-
         {error && (
           <div className="error" role="alert">
             <strong>No pudimos completar la acción.</strong>
@@ -314,6 +327,30 @@ export default function App() {
         )}
       </main>
 
+      <button
+        ref={filtersButtonRef}
+        type="button"
+        className="filters-fab"
+        onClick={() => setFiltersOpen(true)}
+        aria-expanded={filtersOpen}
+        aria-haspopup="dialog"
+      >
+        Filtros
+        {activeFilterCount > 0 && (
+          <span className="filters-fab-count" aria-label={`${activeFilterCount} filtros activos`}>
+            {activeFilterCount}
+          </span>
+        )}
+      </button>
+
+      <FiltersSheet
+        open={filtersOpen}
+        form={form}
+        capabilities={capabilities}
+        resultCount={response?.results.length}
+        onApply={applyFilters}
+        onClose={closeFilters}
+      />
     </>
   );
 }
