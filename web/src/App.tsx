@@ -251,7 +251,12 @@ export default function App() {
               aria-busy={loading}
             >
               <div className="results-header">
-                <h2 id="results-title">Elegí a quién visitar</h2>
+                <div>
+                  <h2 id="results-title">Elegí a quién visitar</h2>
+                  <p className="result-count" aria-live="polite">
+                    {response.results.length} negocios
+                  </p>
+                </div>
                 {lastParams && (
                   <a
                     className={`button button--quiet ${response.results.length === 0 ? "disabled" : ""}`}
