@@ -68,6 +68,14 @@ describe("rutas de recorrido", () => {
       payload: { ...validBody, places: [...validBody.places, ...validBody.places] },
     });
     expect(tooMany.statusCode).toBe(400);
+
+    const badDestination = await app.inject({
+      method: "POST",
+      url: "/api/route",
+      payload: { ...validBody, destination: { lat: 91, lng: 0 } },
+    });
+    expect(badDestination.statusCode).toBe(400);
+    expect(badDestination.json().error.code).toBe("VALIDATION_ERROR");
   });
 
   it("el schema usa mobile por defecto y valida dirección no vacía", () => {

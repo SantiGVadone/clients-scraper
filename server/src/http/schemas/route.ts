@@ -32,6 +32,7 @@ export function createRouteBodySchema(maxPlaces: number) {
     origin: coordinateSchema,
     places: z.array(placeSchema).min(1).max(maxPlaces),
     mode: z.enum(["mobile", "desktop"]).default("mobile"),
+    destination: coordinateSchema.optional(),
   });
 }
 
