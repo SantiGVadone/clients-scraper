@@ -24,6 +24,7 @@ Se busca un rubro en una zona (ej: *"dentista" en "Merlo, Buenos Aires"*), se fi
   - Tiene / no tiene sitio web.
   - Tiene / no tiene teléfono.
 - Interfaz web simple (React) con tabla de resultados.
+- Recorrido ordenado con **origen** y **llegada opcional** elegidos (dirección o zona), con mapa y enlaces por tramo a Waze o Google Maps.
 - Exportar a CSV.
 - Caché local de resultados para no gastar cuota de las APIs mientras se prueba.
 
@@ -372,7 +373,7 @@ PORT=3001
 14. [ ] Usar la geolocalización del navegador como origen del recorrido.
 15. [ ] Elegir el origen haciendo clic en el mapa.
 16. [ ] Recorrido ida y vuelta (`roundTrip`) al origen.
-17. [ ] Terminar el recorrido en una dirección elegida.
+17. [x] Terminar el recorrido en una dirección elegida.
 
 > Sugerencia: empezar por OSM aunque Google sea el principal. Sirve para armar y probar toda la app sin tocar la facturación, y recién después se suma Google con las protecciones activadas.
 
