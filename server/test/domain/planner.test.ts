@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Coordinate } from "../../src/domain/coordinates";
+import { haversineKm, type Coordinate } from "../../src/domain/coordinates";
 import { nearestNeighbor, routeLength, twoOpt } from "../../src/domain/planner";
 
 interface Node extends Coordinate {
@@ -49,6 +49,24 @@ describe("twoOpt", () => {
     const manhattanish = (a: Coordinate, b: Coordinate): number =>
       Math.abs(a.lat - b.lat) + Math.abs(a.lng - b.lng);
     expect(ids(twoOpt(origin, path, manhattanish))).toEqual(["A", "C", "B"]);
+  });
+
+  it("con destino fijo optimiza desde el origen hasta la llegada", () => {
+    // O(0) -> A(1) -> B(2) -> D(9) es más corto que O -> B -> A -> D.
+    const destination: Coordinate = { lat: 0, lng: 9 };
+    const path = [node("B", 2), node("A", 1)];
+    const before = routeLength(origin, path, haversineKm, destination);
+    const after = twoOpt(origin, path, haversineKm, destination);
+
+    expect(ids(after)).toEqual(["A", "B"]);
+    expect(routeLength(origin, after, haversineKm, destination)).toBeLessThan(before);
+  });
+
+  it("routeLength incluye el tramo final hasta el destino", () => {
+    const destination: Coordinate = { lat: 0, lng: 4 };
+    const distance = (a: Coordinate, b: Coordinate): number => Math.abs(a.lng - b.lng);
+    expect(routeLength(origin, [node("A", 1), node("B", 2)], distance, destination)).toBe(4);
+    expect(routeLength(origin, [], distance, destination)).toBe(4);
   });
 
   it("nunca devuelve un recorrido más largo que el vecino más cercano", () => {

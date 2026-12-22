@@ -33,14 +33,17 @@ export function nearestNeighbor<T extends Coordinate>(
 /**
  * 2-opt sobre un camino abierto. `j` llega hasta la última parada: invertir un
  * segmento que incluye la última es válido y cambia cuál queda al final.
+ * Si se indica `destination`, el origen y la llegada quedan fijos y la longitud
+ * incluye el tramo final desde la última parada hasta el destino.
  */
 export function twoOpt<T extends Coordinate>(
   origin: Coordinate,
   path: readonly T[],
   distance: DistanceFn = haversineKm,
+  destination?: Coordinate,
 ): T[] {
   let best = [...path];
-  let bestLength = routeLength(origin, best, distance);
+  let bestLength = routeLength(origin, best, distance, destination);
   let improved = true;
 
   while (improved) {
@@ -50,7 +53,7 @@ export function twoOpt<T extends Coordinate>(
       for (let j = i + 1; j < best.length; j += 1) {
         const candidate = [...best];
         reverse(candidate, i, j);
-        const length = routeLength(origin, candidate, distance);
+        const length = routeLength(origin, candidate, distance, destination);
 
         if (length + 1e-9 < bestLength) {
           best = candidate;
@@ -68,6 +71,7 @@ export function routeLength<T extends Coordinate>(
   origin: Coordinate,
   path: readonly T[],
   distance: DistanceFn = haversineKm,
+  destination?: Coordinate,
 ): number {
   let previous: Coordinate = origin;
   let total = 0;
@@ -75,6 +79,7 @@ export function routeLength<T extends Coordinate>(
     total += distance(previous, place);
     previous = place;
   }
+  if (destination) total += distance(previous, destination);
   return total;
 }
 
