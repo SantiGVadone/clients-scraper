@@ -59,4 +59,22 @@ describe("buildRoute", () => {
     expect(result.totalDistanceKm).toBe(0);
     expect(result.withoutLocation).toHaveLength(2);
   });
+
+  it("incluye la llegada elegida al final y en la distancia total", () => {
+    const result = buildRoute(
+      {
+        origin,
+        places: [place("lejos", 0, 8), place("cerca", 0, 1)],
+        destination: { lat: 0, lng: 3 },
+      },
+      (a, b) => Math.abs(a.lng - b.lng),
+    );
+
+    // O(0) -> cerca(1) -> lejos(8) -> llegada(3) = 1 + 7 + 5 = 13
+    // O(0) -> lejos(8) -> cerca(1) -> llegada(3) = 8 + 7 + 2 = 17
+    expect(result.ordered.map((stop) => stop.place.id)).toEqual(["cerca", "lejos"]);
+    expect(result.destination).toEqual({ lat: 0, lng: 3 });
+    expect(result.distanceToDestinationKm).toBe(5);
+    expect(result.totalDistanceKm).toBe(13);
+  });
 });

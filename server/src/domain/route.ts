@@ -10,6 +10,8 @@ export interface RouteRequest {
   /** Modelado sin fuente: después puede venir de GPS, clic en el mapa, etc. */
   origin: Coordinate;
   places: readonly Place[];
+  /** Llegada opcional elegida por el usuario; si falta, la ruta corta en la última parada. */
+  destination?: Coordinate;
 }
 
 export interface RouteStop {
@@ -22,8 +24,11 @@ export interface RouteStop {
 
 export interface RouteResult {
   origin: Coordinate;
+  destination?: Coordinate;
   ordered: RouteStop[];
   totalDistanceKm: number;
+  /** Tramo final desde la última parada hasta `destination` (o desde la salida si no hay paradas). */
+  distanceToDestinationKm?: number;
   withoutLocation: Place[];
   warnings: string[];
 }
@@ -46,7 +51,7 @@ export function buildRoute(
   const withoutLocation = request.places.filter((place) => !hasCoordinates(place));
 
   const initial = nearestNeighbor(request.origin, located, distance);
-  const optimized = twoOpt(request.origin, initial, distance);
+  const optimized = twoOpt(request.origin, initial, distance, request.destination);
 
   let previous: Coordinate = request.origin;
   let totalDistanceKm = 0;
@@ -62,6 +67,11 @@ export function buildRoute(
     };
   });
 
+  const distanceToDestinationKm = request.destination
+    ? distance(previous, request.destination)
+    : undefined;
+  if (distanceToDestinationKm !== undefined) totalDistanceKm += distanceToDestinationKm;
+
   const warnings: string[] = [];
   if (withoutLocation.length > 0) {
     warnings.push(
@@ -70,5 +80,13 @@ export function buildRoute(
     );
   }
 
-  return { origin: request.origin, ordered, totalDistanceKm, withoutLocation, warnings };
+  return {
+    origin: request.origin,
+    ...(request.destination ? { destination: request.destination } : {}),
+    ordered,
+    totalDistanceKm,
+    ...(distanceToDestinationKm !== undefined ? { distanceToDestinationKm } : {}),
+    withoutLocation,
+    warnings,
+  };
 }
