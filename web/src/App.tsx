@@ -15,6 +15,7 @@ import { RouteResults } from "./components/RouteResults";
 import { SearchForm } from "./components/SearchForm";
 import type {
   GeocodedPlace,
+  Place,
   ProviderCapabilities,
   ProviderDescriptor,
   ProviderName,
@@ -38,10 +39,13 @@ export default function App() {
 
   const [originAddress, setOriginAddress] = useState("");
   const [origin, setOrigin] = useState<GeocodedPlace | null>(null);
+  const [destinationAddress, setDestinationAddress] = useState("");
+  const [destination, setDestination] = useState<GeocodedPlace | null>(null);
   const [mode, setMode] = useState<RouteMode>("mobile");
   const [routeResult, setRouteResult] = useState<RouteResult | null>(null);
   const [selectedWithoutLocation, setSelectedWithoutLocation] = useState<string[]>([]);
   const [geocoding, setGeocoding] = useState(false);
+  const [destinationGeocoding, setDestinationGeocoding] = useState(false);
   const [planning, setPlanning] = useState(false);
 
   useEffect(() => {
@@ -83,34 +87,56 @@ export default function App() {
     }
   };
 
-  const handleGeocode = async (): Promise<void> => {
-    if (!originAddress.trim()) return;
-    setGeocoding(true);
+  const resolveAddress = async (
+    address: string,
+    setBusy: (busy: boolean) => void,
+    onResolved: (place: GeocodedPlace | null) => void,
+  ): Promise<void> => {
+    if (!address.trim()) return;
+    setBusy(true);
     setError(null);
     try {
-      setOrigin(await geocodeAddress(originAddress.trim()));
+      onResolved(await geocodeAddress(address.trim()));
     } catch (cause: unknown) {
       setError(messageOf(cause));
-      setOrigin(null);
+      onResolved(null);
     } finally {
-      setGeocoding(false);
+      setBusy(false);
+    }
+  };
+
+  const handleGeocode = (): Promise<void> =>
+    resolveAddress(originAddress, setGeocoding, setOrigin);
+
+  const handleGeocodeDestination = (): Promise<void> =>
+    resolveAddress(destinationAddress, setDestinationGeocoding, setDestination);
+
+  const replan = async (places: readonly Place[]): Promise<void> => {
+    if (!origin || places.length === 0) {
+      setRouteResult(null);
+      return;
+    }
+    setPlanning(true);
+    setError(null);
+    try {
+      const result = await planRoute({
+        origin,
+        places: [...places],
+        mode,
+        ...(destination ? { destination } : {}),
+      });
+      setRouteResult(result);
+    } catch (cause: unknown) {
+      setError(messageOf(cause));
+    } finally {
+      setPlanning(false);
     }
   };
 
   const handlePlan = async (): Promise<void> => {
     if (!origin || !response) return;
-    setPlanning(true);
-    setError(null);
-    try {
-      const result = await planRoute({ origin, places: response.results, mode });
-      setRouteResult(result);
-      setSelectedWithoutLocation([]);
-    } catch (cause: unknown) {
-      setError(messageOf(cause));
-      setRouteResult(null);
-    } finally {
-      setPlanning(false);
-    }
+    setSelectedWithoutLocation([]);
+    await replan(response.results);
   };
 
   const toggleWithoutLocation = (id: string): void => {
@@ -214,12 +240,21 @@ export default function App() {
               <RoutePlanner
                 address={originAddress}
                 origin={origin}
+                destinationAddress={destinationAddress}
+                destination={destination}
                 mode={mode}
                 geocoding={geocoding}
+                destinationGeocoding={destinationGeocoding}
                 planning={planning}
                 canPlan={response.results.length > 0}
                 onAddressChange={setOriginAddress}
                 onGeocode={() => void handleGeocode()}
+                onDestinationAddressChange={setDestinationAddress}
+                onGeocodeDestination={() => void handleGeocodeDestination()}
+                onClearDestination={() => {
+                  setDestination(null);
+                  setDestinationAddress("");
+                }}
                 onModeChange={setMode}
                 onPlan={() => void handlePlan()}
               />
@@ -234,10 +269,12 @@ export default function App() {
                   <RouteMap result={routeResult} />
                 </div>
               )}
+
             </section>
           </>
         )}
       </main>
+
     </>
   );
 }
